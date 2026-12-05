@@ -1,0 +1,7 @@
+{
+ "tag": "v0",
+ "note": "baseline Apex (ranges + Bayesian opponent stats + EV search + push/fold + safety)",
+ "time": "2026-12-05 19:34:39",
+ "git": "",
+ "dirty": false
+}

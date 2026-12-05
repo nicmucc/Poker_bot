@@ -1,0 +1,14 @@
+[project]
+name = "monte-carlo-cup"
+version = "0.1.0"
+description = "Algorithmic poker bot toolkit for the Monte Carlo Cup (ETH Zurich, Dec 11 2026)"
+requires-python = ">=3.9"
+dependencies = []          # core bot is pure standard library on purpose (portable to any judge)
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long-running tests (run with: pytest -m slow)"]
+addopts = "-q -m 'not slow'"
