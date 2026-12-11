@@ -1,4 +1,5 @@
-PY ?= python3
+# python3 on macOS/Linux, python on Windows (where python3 is often a Store stub)
+PY ?= $(shell python3 -c '' >/dev/null 2>&1 && echo python3 || echo python)
 CH ?= apex:think=0.01
 CP ?= champion:v0:think=0.01
 TAG ?=

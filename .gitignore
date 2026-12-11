@@ -8,3 +8,15 @@ dist/
 .claude/worktrees/
 .claude/settings.local.json
 .DS_Store
+
+# virtualenvs created in the repo root (e.g. `python -m venv .` from WSL)
+/bin/
+/lib/
+/lib64/
+/include/
+/Scripts/
+/pyvenv.cfg
+.env
+.env.*
+.idea/
+.vscode/

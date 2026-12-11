@@ -10,5 +10,6 @@ dev = ["pytest>=7"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+norecursedirs = ["champions", "results", "dist", "official", ".claude", "bin", "lib", "lib64", "include", ".venv", "venv"]
 markers = ["slow: long-running tests (run with: pytest -m slow)"]
 addopts = "-q -m 'not slow'"

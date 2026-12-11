@@ -19,12 +19,26 @@
       "Bash(git merge *)",
       "Bash(ls *)",
       "Bash(wc *)",
-      "Bash(time *)"
+      "Bash(time *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(git rebase *)",
+      "Bash(git push -u origin *)",
+      "Bash(git push origin p*)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr list *)"
     ],
     "deny": [
       "Edit(/champions/**)",
       "Bash(git push --force *)",
-      "Bash(rm -rf *)"
+      "Bash(rm -rf *)",
+      "Bash(git push -f *)",
+      "Bash(git push --force-with-lease *)",
+      "Bash(git reset --hard *)",
+      "Bash(gh pr merge *)",
+      "Read(./.env)"
     ]
   },
   "worktree": {
@@ -37,7 +51,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_python.py\""
+            "command": "\"$(python3 -c '' </dev/null >/dev/null 2>&1 && echo python3 || echo python)\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_python.py\""
           }
         ]
       }
@@ -48,7 +62,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_context.py\""
+            "command": "\"$(python3 -c '' </dev/null >/dev/null 2>&1 && echo python3 || echo python)\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_context.py\""
           }
         ]
       }

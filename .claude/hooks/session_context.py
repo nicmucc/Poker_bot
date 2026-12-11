@@ -13,10 +13,15 @@ root = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
 
 
 def main() -> int:
-    out = ["# Project state (auto-injected by .claude/hooks/session_context.py)"]
+    try:  # Windows consoles default to cp1252; hooks must never crash on a unicode character
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    out = ["# Project state (auto-injected by .claude/hooks/session_context.py)",
+           "Team of 4: rules in docs/TEAM.md. If you do not know which seat (P1-P4) your human is, ask once."]
     status = os.path.join(root, "docs", "STATUS.md")
     if os.path.exists(status):
-        with open(status) as f:
+        with open(status, encoding="utf-8") as f:
             out.append(f.read().strip()[:3500])
     champs = sorted(glob.glob(os.path.join(root, "champions", "*", "meta.json")))
     if champs:

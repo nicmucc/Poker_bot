@@ -1,52 +1,54 @@
-# Event-day runbook — Friday 11 Dec 2026, ETH HG, 17:00–22:30
+# Event-day runbook: Friday 11 Dec 2026, ETH HG, 17:00–22:30 (team of 4)
 
-Times are relative to **T0 = the moment the official rules/starter kit are available**. Adjust to the real schedule
-the organizers announce. Two humans: **A = Captain** (integration, submissions, final say on merges) and
-**B = Analyst** (rules lawyer, organizer contact, experiment queue, opponent analysis).
+Times are relative to **T0 = the moment the official rules/starter kit are available**. Adjust to the real schedule.
+Seats (details, file ownership and git flow in `docs/TEAM.md`):
+**P1 Captain/Integrator** · **P2 Rules & Adapter** · **P3 Strategy** · **P4 Engine, Red team & Opponents**.
 
-## Before leaving home
-- [ ] Both laptops: charger, repo cloned & up to date, `make test` green, `make quick` runs, Claude Code logged in.
-- [ ] Python version noted (`python3 --version`); if the organizers announced a version, install it.
-- [ ] Phone hotspot ready (wifi backup). Power strip if you have one.
-- [ ] `docs/QUESTIONS_FOR_ORGANIZERS.md` answers recorded in `docs/RULES.md` if you got any.
-- [ ] Last champion frozen (`make freeze TAG=event-baseline`), STATUS.md says "phase: event".
+## Setup (every laptop, 5 min)
+- [ ] `git clone git@github.com:nicmucc/Poker_bot.git && cd Poker_bot`, then `python -m pip install pytest`.
+- [ ] `python -m pytest` green (~45 s). `python -m harness.gauntlet --hero "apex:think=0.01" --quick` runs.
+- [ ] `claude` in the repo root, accept workspace trust. First message: *"I am P<n> (<role>). Read docs/TEAM.md."*
+- [ ] Names filled in `docs/STATUS.md` (each person fills their own row) and `docs/TEAM.md` (P1).
+- [ ] Find the organizers: AI allowed (yes), pre-written code allowed?, scoring, format, deadline, submission method.
 
-## On site, before T0
-- Sit near a power outlet. Connect to wifi, test `claude` and `git pull`.
-- A opens terminal 1 (main session at repo root). B opens terminal 2 (main session too, for rules reading).
-- Find the organizers, ask the open questions in person (AI allowed? pre-written code? scoring?).
-
-## T0 → T+20 min: understand the game
-- **A**: put the starter kit in `official/` (commit it). In terminal 1: `/ingest-rules official/` (+ rules URL).
-- **B**: read the rules yourself in parallel (humans catch different things). Write down: scoring, format,
-  time limits, deadline(s), submission method. Ask organizers about every AMBIGUOUS item the rules-analyst flags.
-- Together (2 min): pick the scoring-format playbook row from `docs/STRATEGY.md §4`. Agree on the plan in STATUS.md.
+## T0 → T+20 min: understand the game (everyone reads; P2 leads)
+- **P2**: put the starter kit in `official/` (commit it to main), then `/ingest-rules official/` (+ rules URL).
+- **P1, P3, P4**: read the rules yourselves in parallel. Each writes down: scoring, format, time limits, deadline(s),
+  submission method, anything that differs from HU NLHE. Humans catch different things than agents.
+- **T+15, all four (5 min)**: compare notes, pick the scoring-format playbook row from `docs/STRATEGY.md §4`,
+  P1 writes the plan + deadline into STATUS.md. P2 asks organizers about every AMBIGUOUS item.
 
 ## T+20 → T+60: safe bot submitted (non-negotiable)
-- **A / terminal 1**: "Use the adapter-engineer subagent to implement pokerbot/adapters/official.py per docs/RULES.md,
-  write tests/test_adapter.py, and build the submission." Then `/ship`. **Submit.** Update STATUS.md.
-- **B / terminal 2** (`claude --worktree variant`): fix correctness gaps from the gap list (evaluator, engine, new
-  decision types) — tests first. Merge into main only when `make test` is green.
-- If the variant is exotic and Apex misbehaves: ship Apex with conservative params anyway (it is legal and safe);
-  improvement comes after.
+- **P2** (branch `p2/official-adapter`): "Use the adapter-engineer subagent to implement pokerbot/adapters/official.py
+  per docs/RULES.md, write tests/test_adapter.py, and build the submission." PR as soon as tests are green.
+- **P4** (branch `p4/variant-engine`): make `config.py`/`engine.py`/`evaluator.py` play the official variant exactly
+  (tests first, in `tests/test_engine.py`). Then a red-team pass for crashes/timeouts under `configs/event.json`.
+- **P3** (branch `p3/variant-params`): baseline Apex parameters that make sense for the variant (stack depth, number of
+  players, betting structure). Quick gauntlet only; no fine-tuning yet.
+- **P1**: reviews and merges PRs in this order: adapter → engine fixes → params. Runs `/ship`, **uploads**,
+  verifies the upload, tags `ship-HHMM`, updates STATUS. If the variant is exotic and Apex misbehaves, ship Apex
+  with conservative params anyway (legal and safe), improve later.
 
-## T+60 → T+150: improve (gated)
-- Run 2–3 experiments in parallel, each via `/challenger <hypothesis>` (strategy-engineer works in its own worktree).
-  Source of hypotheses, in order: (1) format/scoring implications, (2) variant-specific play, (3) `docs/BACKLOG.md`.
-- B keeps the experiment queue in STATUS.md and kills experiments that run over their time box (20–30 min each).
-- If there are scrimmages / a leaderboard / logs: `/postmortem <logs>` after each, ship parameter-only exploits.
-- Re-submit whenever a new champion is ACCEPTED and `/ship` passes (if multiple submissions are allowed).
-- Every ~45 min: red-team pass on the current champion (`Use the red-team subagent on configs/event.json, crashes and timeouts only`).
+## T+60 → T+150: improve (gated, in parallel)
+- **P3**: 1–2 experiments at a time via `/challenger <hypothesis>`. Sources, in order: (1) format/scoring implications,
+  (2) variant-specific play, (3) `docs/BACKLOG.md`. Time box: 20–30 min per experiment.
+- **P4**: red-team the champion every ~45 min; turn any new opponent behaviour (scrimmage logs, leaderboard) into a
+  zoo archetype via `/postmortem <logs>`; keep the engine honest.
+- **P2**: submission pipeline hardening (clean-copy test, timing under the official runner), then a second strategy
+  line (e.g. exploits against the archetypes P4 adds) on its own branch.
+- **P1**: merges ACCEPTED PRs only, freezes `vN` after each, re-submits when a new champion passes `/ship` (if multiple
+  submissions are allowed). Runs the 45-min sync. Kills experiments that overrun their time box.
 
 ## T+150 → deadline: freeze
 - **Code freeze for logic changes.** Parameter tweaks only, and only through the compare gate.
-- 30 min before the deadline: final `/ship`, upload, verify the upload (download it back / check the dashboard).
-- Don't touch the submission after the final upload unless something is broken.
+- 30 min before the deadline: P1 runs the final `/ship`, uploads, verifies (download it back / check the dashboard).
+  A second person double-checks the upload independently.
+- Nobody touches the submission after the final upload unless something is broken.
 
 ## During the tournament
-- Watch logs/leaderboard. `/postmortem` if logs are available. If resubmission is allowed between rounds: parameter
-  changes only, gated with a quick compare (`--hands 2000 --zoo-hands 600`).
-- Talk to the sponsors and other teams; you're done coding.
+- P4 + P2 watch logs/leaderboard and run `/postmortem`. If resubmission is allowed between rounds: parameter changes
+  only, gated with a quick compare (`--hands 2000 --zoo-hands 600`), merged and shipped by P1.
+- Others: talk to the sponsors and other teams; you're done coding.
 
 ## Prompt cookbook (copy-paste)
 ```
